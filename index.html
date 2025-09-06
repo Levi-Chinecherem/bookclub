@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookClub - Connect Through Stories</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .book-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .club-card {
+            transition: all 0.3s ease;
+        }
+        
+        .club-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // React components will be implemented here
+        const { useState, useEffect, useRef } = React;
+
+        // Sample data for books
+        const booksData = [
+            {
+                id: 1,
+                title: "The Midnight Library",
+                author: "Matt Haig",
+                image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                description: "Between life and death there is a library, and within that library, the shelves go on forever.",
+                genre: "Fiction, Fantasy",
+                rating: 4.5
+            },
+            {
+                id: 2,
+                title: "Atomic Habits",
+                author: "James Clear",
+                image: "https://images.unsplash.com/photo-1558901357-ca41e027e43a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                description: "Tiny Changes, Remarkable Results: An Easy & Proven Way to Build Good Habits & Break Bad Ones",
+                genre: "Self-Help, Nonfiction",
+                rating: 4.8
+            },
+            {
+                id: 3,
+                title: "Where the Crawdads Sing",
+                author: "Delia Owens",
+                image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                description: "For years, rumors of the 'Marsh Girl' have haunted Barkley Cove, a quiet town on the North Carolina coast.",
+                genre: "Fiction, Mystery",
+                rating: 4.7
+            },
+            {
+                id: 4,
+                title: "The Seven Husbands of Evelyn Hugo",
+                author: "Taylor Jenkins Reid",
+                image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                description: "Aging and reclusive Hollywood movie icon Evelyn Hugo is finally ready to tell the truth about her glamorous and scandalous life.",
+                genre: "Historical Fiction",
+                rating: 4.6
+            },
+            {
+                id: 5,
+                title: "Educated",
+                author: "Tara Westover",
+                image: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                description: "A memoir about a young girl who, kept out of school, leaves her survivalist family and goes on to earn a PhD from Cambridge University.",
+                genre: "Memoir, Autobiography",
+                rating: 4.7
+            },
+            {
+                id: 6,
+                title: "The Silent Patient",
+                author: "Alex Michaelides",
+                image: "https://images.unsplash.com/photo-1515125520141-3e3b67bc0a88?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                description: "Alicia Berenson's life is seemingly perfect. Until one day her husband Gabriel returns home and Alicia shoots him five times in the face.",
+                genre: "Thriller, Mystery",
+                rating: 4.5
+            }
+        ];
+
+        // Sample data for clubs
+        const clubsData = [
+            {
+                id: 1,
+                name: "Fantasy Readers United",
+                currentBook: booksData[0],
+                members: 128,
+                nextMeeting: "June 15, 2023 - 7:00 PM",
+                image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 2,
+                name: "Nonfiction Book Club",
+                currentBook: booksData[1],
+                members: 95,
+                nextMeeting: "June 18, 2023 - 6:30 PM",
+                image: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 3,
+                name: "Mystery & Thriller Enthusiasts",
+                currentBook: booksData[5],
+                members: 112,
+                nextMeeting: "June 20, 2023 - 8:00 PM",
+                image: "https://images.unsplash.com/photo-1515125520141-3e3b67bc0a88?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80"
+            }
+        ];
+
+        // Sample discussions
+        const discussionsData = [
+            {
+                id: 1,
+                clubId: 1,
+                title: "Initial thoughts on The Midnight Library",
+                author: "Sarah Johnson",
+                comments: 24,
+                date: "2 days ago"
+            },
+            {
+                id: 2,
+                clubId: 1,
+                title: "Which library section would you explore first?",
+                author: "Mike Thompson",
+                comments: 18,
+                date: "1 day ago"
+            },
+            {
+                id: 3,
+                clubId: 2,
+                title: "Atomic Habits - Chapter 3 Discussion",
+                author: "Emily Chen",
+                comments: 15,
+                date: "3 days ago"
+            }
+        ];
+
+        // Main App Component
+        const App = () => {
+            const [currentView, setCurrentView] = useState('home');
+            const [user, setUser] = useState(null);
+            const [books, setBooks] = useState(booksData);
+            const [clubs, setClubs] = useState(clubsData);
+            const [discussions, setDiscussions] = useState(discussionsData);
+
+            // Check for stored user session on component mount
+            useEffect(() => {
+                const storedUser = localStorage.getItem('bookclub_user');
+                if (storedUser) {
+                    try {
+                        setUser(JSON.parse(storedUser));
+                    } catch (e) {
+                        localStorage.removeItem('bookclub_user');
+                    }
+                }
+            }, []);
+
+            // Handle user login
+            const handleLogin = (userData) => {
+                setUser(userData);
+                localStorage.setItem('bookclub_user', JSON.stringify(userData));
+                
+                // Set expiration for 24 hours
+                const now = new Date();
+                const item = {
+                    user: userData,
+                    expiry: now.getTime() + (24 * 60 * 60 * 1000)
+                };
+                localStorage.setItem('bookclub_user', JSON.stringify(item));
+            };
+
+            // Handle user logout
+            const handleLogout = () => {
+                setUser(null);
+                localStorage.removeItem('bookclub_user');
+                setCurrentView('home');
+            };
+
+            // Render the current view based on state
+            const renderView = () => {
+                switch(currentView) {
+                    case 'home':
+                        return <HomeView books={books} clubs={clubs} setCurrentView={setCurrentView} user={user} />;
+                    case 'books':
+                        return <BooksView books={books} setCurrentView={setCurrentView} />;
+                    case 'clubs':
+                        return <ClubsView clubs={clubs} setCurrentView={setCurrentView} user={user} />;
+                    case 'discussions':
+                        return <DiscussionsView discussions={discussions} clubs={clubs} setCurrentView={setCurrentView} />;
+                    case 'login':
+                        return <LoginView onLogin={handleLogin} setCurrentView={setCurrentView} />;
+                    case 'profile':
+                        return <ProfileView user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />;
+                    default:
+                        return <HomeView books={books} clubs={clubs} setCurrentView={setCurrentView} user={user} />;
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Header 
+                        user={user} 
+                        onLogout={handleLogout} 
+                        currentView={currentView} 
+                        setCurrentView={setCurrentView} 
+                    />
+                    <main className="flex-grow">
+                        {renderView()}
+                    </main>
+                    <Footer setCurrentView={setCurrentView} />
+                </div>
+            );
+        };
+
+        // Header Component
+        const Header = ({ user, onLogout, currentView, setCurrentView }) => {
+            return (
+                <header className="bg-white shadow-md">
+                    <div className="container mx-auto px-4 py-4">
+                        <div className="flex justify-between items-center">
+                            <div className="flex items-center space-x-2">
+                                <div className="bg-orange-500 w-10 h-10 rounded-full flex items-center justify-center">
+                                    <i className="fas fa-book text-white text-xl"></i>
+                                </div>
+                                <h1 className="text-2xl font-bold text-gray-800">BookClub</h1>
+                            </div>
+                            
+                            <nav className="hidden md:flex space-x-8">
+                                <button 
+                                    onClick={() => setCurrentView('home')} 
+                                    className={`font-medium ${currentView === 'home' ? 'text-orange-500' : 'text-gray-600 hover:text-orange-500'}`}
+                                >
+                                    Home
+                                </button>
+                                <button 
+                                    onClick={() => setCurrentView('books')} 
+                                    className={`font-medium ${currentView === 'books' ? 'text-orange-500' : 'text-gray-600 hover:text-orange-500'}`}
+                                >
+                                    Books
+                                </button>
+                                <button 
+                                    onClick={() => setCurrentView('clubs')} 
+                                    className={`font-medium ${currentView === 'clubs' ? 'text-orange-500' : 'text-gray-600 hover:text-orange-500'}`}
+                                >
+                                    Clubs
+                                </button>
+                                <button 
+                                    onClick={() => setCurrentView('discussions')} 
+                                    className={`font-medium ${currentView === 'discussions' ? 'text-orange-500' : 'text-gray-600 hover:text-orange-500'}`}
+                                >
+                                    Discussions
+                                </button>
+                            </nav>
+                            
+                            <div className="flex items-center space-x-4">
+                                {user ? (
+                                    <>
+                                        <button 
+                                            onClick={() => setCurrentView('profile')}
+                                            className="flex items-center space-x-2 text-gray-700 hover:text-orange-500"
+                                        >
+                                            <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center">
+                                                <i className="fas fa-user text-orange-500"></i>
+                                            </div>
+                                            <span className="hidden md:inline">{user.name}</span>
+                                        </button>
+                                        <button 
+                                            onClick={onLogout}
+                                            className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-lg font-medium transition-colors"
+                                        >
+                                            Logout
+                                        </button>
+                                    </>
+                                ) : (
+                                    <button 
+                                        onClick={() => setCurrentView('login')}
+                                        className="btn-primary text-white px-4 py-2 rounded-lg font-medium"
+                                    >
+                                        Login
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </header>
+            );
+        };
+
+        // Home View Component
+        const HomeView = ({ books, clubs, setCurrentView, user }) => {
+            return (
+                <div className="fade-in">
+                    {/* Hero Section */}
+                    <section className="bg-gradient-to-r from-orange-500 to-orange-600 text-white py-16">
+                        <div className="container mx-auto px-4 text-center">
+                            <h2 className="text-4xl md:text-5xl font-bold mb-4">Connect Through Stories</h2>
+                            <p className="text-xl mb-8 max-w-2xl mx-auto">Join a community of readers, discover new books, and share your thoughts in engaging discussions.</p>
+                            {!user && (
+                                <button 
+                                    onClick={() => setCurrentView('login')}
+                                    className="bg-white text-orange-600 px-6 py-3 rounded-lg font-semibold text-lg hover:bg-gray-100 transition-colors shadow-lg"
+                                >
+                                    Join Now - It's Free
+                                </button>
+                            )}
+                        </div>
+                    </section>
+                    
+                    {/* Featured Books */}
+                    <section className="py-12 bg-white">
+                        <div className="container mx-auto px-4">
+                            <h3 className="text-3xl font-bold text-center mb-12 text-gray-800">Featured Books</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {books.slice(0, 3).map(book => (
+                                    <BookCard key={book.id} book={book} setCurrentView={setCurrentView} />
+                                ))}
+                            </div>
+                            <div className="text-center mt-8">
+                                <button 
+                                    onClick={() => setCurrentView('books')}
+                                    className="text-orange-500 font-semibold hover:text-orange-600 flex items-center justify-center space-x-2 mx-auto"
+                                >
+                                    <span>View All Books</span>
+                                    <i className="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    {/* Popular Clubs */}
+                    <section className="py-12 bg-gray-50">
+                        <div className="container mx-auto px-4">
+                            <h3 className="text-3xl font-bold text-center mb-12 text-gray-800">Popular Clubs</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                {clubs.map(club => (
+                                    <ClubCard key={club.id} club={club} setCurrentView={setCurrentView} />
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                    
+                    {/* Call to Action */}
+                    <section className="py-16 bg-orange-50">
+                        <div className="container mx-auto px-4 text-center">
+                            <h3 className="text-3xl font-bold mb-4 text-gray-800">Ready to join a book club?</h3>
+                            <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">Find your community and start meaningful conversations about books you love.</p>
+                            <button 
+                                onClick={() => setCurrentView(user ? 'clubs' : 'login')}
+                                className="btn-primary text-white px-6 py-3 rounded-lg font-semibold text-lg shadow-lg"
+                            >
+                                Explore Clubs
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            );
+        };
+
+        // Book Card Component
+        const BookCard = ({ book, setCurrentView }) => {
+            return (
+                <div className="book-card bg-white rounded-xl shadow-md overflow-hidden">
+                    <div className="h-48 overflow-hidden">
+                        <img src={book.image} alt={book.title} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="p-6">
+                        <h4 className="text-xl font-bold text-gray-800 mb-2">{book.title}</h4>
+                        <p className="text-gray-600 mb-4">by {book.author}</p>
+                        <div className="flex items-center mb-4">
+                            <div className="flex text-orange-400">
+                                {[...Array(5)].map((_, i) => (
+                                    <i 
+                                        key={i} 
+                                        className={`fas fa-star ${i < Math.floor(book.rating) ? 'text-orange-400' : 'text-gray-300'}`}
+                                    ></i>
+                                ))}
+                            </div>
+                            <span className="ml-2 text-gray-600">{book.rating}</span>
+                        </div>
+                        <p className="text-gray-700 mb-4 line-clamp-3">{book.description}</p>
+                        <button 
+                            onClick={() => setCurrentView('clubs')}
+                            className="text-orange-500 font-medium hover:text-orange-600"
+                        >
+                            Find Clubs Reading This Book →
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // Club Card Component
+        const ClubCard = ({ club, setCurrentView }) => {
+            return (
+                <div className="club-card bg-white rounded-xl shadow-md overflow-hidden">
+                    <div className="h-40 overflow-hidden">
+                        <img src={club.image} alt={club.name} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="p-6">
+                        <h4 className="text-xl font-bold text-gray-800 mb-2">{club.name}</h4>
+                        <p className="text-gray-600 mb-4">Currently reading: {club.currentBook.title}</p>
+                        <div className="flex justify-between items-center mb-4">
+                            <div className="flex items-center text-gray-600">
+                                <i className="fas fa-users mr-2"></i>
+                                <span>{club.members} members</span>
+                            </div>
+                            <div className="flex items-center text-gray-600">
+                                <i className="fas fa-calendar-alt mr-2"></i>
+                                <span>{club.nextMeeting}</span>
+                            </div>
+                        </div>
+                        <button 
+                            onClick={() => setCurrentView('clubs')}
+                            className="btn-primary text-white w-full py-2 rounded-lg font-medium"
+                        >
+                            Join Club
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // Books View Component
+        const BooksView = ({ books, setCurrentView }) => {
+            return (
+                <div className="fade-in py-12 bg-gray-50 min-h-screen">
+                    <div className="container mx-auto px-4">
+                        <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">Our Book Collection</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {books.map(book => (
+                                <BookCard key={book.id} book={book} setCurrentView={setCurrentView} />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Clubs View Component
+        const ClubsView = ({ clubs, setCurrentView, user }) => {
+            return (
+                <div className="fade-in py-12 bg-gray-50 min-h-screen">
+                    <div className="container mx-auto px-4">
+                        <div className="flex justify-between items-center mb-12">
+                            <h2 className="text-3xl font-bold text-gray-800">Book Clubs</h2>
+                            {user && (
+                                <button className="btn-primary text-white px-4 py-2 rounded-lg font-medium">
+                                    <i className="fas fa-plus mr-2"></i>
+                                    Create New Club
+                                </button>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {clubs.map(club => (
+                                <ClubCard key={club.id} club={club} setCurrentView={setCurrentView} />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Discussions View Component
+        const DiscussionsView = ({ discussions, clubs, setCurrentView }) => {
+            const getClubName = (clubId) => {
+                const club = clubs.find(c => c.id === clubId);
+                return club ? club.name : "Unknown Club";
+            };
+
+            return (
+                <div className="fade-in py-12 bg-gray-50 min-h-screen">
+                    <div className="container mx-auto px-4">
+                        <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">Recent Discussions</h2>
+                        <div className="bg-white rounded-xl shadow-md overflow-hidden">
+                            {discussions.map(discussion => (
+                                <div key={discussion.id} className="p-6 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors">
+                                    <h4 className="text-xl font-semibold text-gray-800 mb-2">{discussion.title}</h4>
+                                    <div className="flex flex-wrap items-center text-gray-600 mb-3">
+                                        <span className="mr-4">
+                                            <i className="fas fa-user-circle mr-1"></i>
+                                            {discussion.author}
+                                        </span>
+                                        <span className="mr-4">
+                                            <i className="fas fa-comments mr-1"></i>
+                                            {discussion.comments} comments
+                                        </span>
+                                        <span>
+                                            <i className="far fa-clock mr-1"></i>
+                                            {discussion.date}
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <span className="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm">
+                                            {getClubName(discussion.clubId)}
+                                        </span>
+                                        <button className="text-orange-500 font-medium hover:text-orange-600">
+                                            Join Discussion →
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Login View Component
+        const LoginView = ({ onLogin, setCurrentView }) => {
+            const [isLogin, setIsLogin] = useState(true);
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                password: '',
+                confirmPassword: ''
+            });
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                // Simple validation
+                if (isLogin) {
+                    if (formData.email && formData.password) {
+                        onLogin({
+                            id: 1,
+                            name: "Demo User",
+                            email: formData.email,
+                            avatar: null
+                        });
+                        setCurrentView('home');
+                    }
+                } else {
+                    if (formData.name && formData.email && formData.password && formData.password === formData.confirmPassword) {
+                        onLogin({
+                            id: 1,
+                            name: formData.name,
+                            email: formData.email,
+                            avatar: null
+                        });
+                        setCurrentView('home');
+                    }
+                }
+            };
+
+            const handleChange = (e) => {
+                setFormData({
+                    ...formData,
+                    [e.target.name]: e.target.value
+                });
+            };
+
+            return (
+                <div className="fade-in py-12 bg-gray-50 min-h-screen flex items-center justify-center">
+                    <div className="bg-white rounded-xl shadow-md p-8 max-w-md w-full">
+                        <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">
+                            {isLogin ? 'Login to Your Account' : 'Create an Account'}
+                        </h2>
+                        <form onSubmit={handleSubmit}>
+                            {!isLogin && (
+                                <div className="mb-4">
+                                    <label className="block text-gray-700 mb-2" htmlFor="name">Full Name</label>
+                                    <input
+                                        type="text"
+                                        id="name"
+                                        name="name"
+                                        value={formData.name}
+                                        onChange={handleChange}
+                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                        required
+                                    />
+                                </div>
+                            )}
+                            <div className="mb-4">
+                                <label className="block text-gray-700 mb-2" htmlFor="email">Email Address</label>
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                    required
+                                />
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 mb-2" htmlFor="password">Password</label>
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                    required
+                                />
+                            </div>
+                            {!isLogin && (
+                                <div className="mb-6">
+                                    <label className="block text-gray-700 mb-2" htmlFor="confirmPassword">Confirm Password</label>
+                                    <input
+                                        type="password"
+                                        id="confirmPassword"
+                                        name="confirmPassword"
+                                        value={formData.confirmPassword}
+                                        onChange={handleChange}
+                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                        required
+                                    />
+                                </div>
+                            )}
+                            <button
+                                type="submit"
+                                className="btn-primary text-white w-full py-3 rounded-lg font-semibold mb-4"
+                            >
+                                {isLogin ? 'Login' : 'Sign Up'}
+                            </button>
+                        </form>
+                        <div className="text-center">
+                            <button
+                                onClick={() => setIsLogin(!isLogin)}
+                                className="text-orange-500 font-medium hover:text-orange-600"
+                            >
+                                {isLogin ? 'Need an account? Sign up here' : 'Already have an account? Login here'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Profile View Component
+        const ProfileView = ({ user, onLogout, setCurrentView }) => {
+            return (
+                <div className="fade-in py-12 bg-gray-50 min-h-screen">
+                    <div className="container mx-auto px-4 max-w-3xl">
+                        <div className="bg-white rounded-xl shadow-md p-8">
+                            <div className="flex flex-col items-center mb-8">
+                                <div className="w-24 h-24 rounded-full bg-orange-100 flex items-center justify-center mb-4">
+                                    <i className="fas fa-user text-orange-500 text-4xl"></i>
+                                </div>
+                                <h2 className="text-2xl font-bold text-gray-800">{user.name}</h2>
+                                <p className="text-gray-600">{user.email}</p>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                                <div className="bg-orange-50 p-4 rounded-lg text-center">
+                                    <div className="text-2xl font-bold text-orange-600">3</div>
+                                    <div className="text-gray-700">Clubs Joined</div>
+                                </div>
+                                <div className="bg-orange-50 p-4 rounded-lg text-center">
+                                    <div className="text-2xl font-bold text-orange-600">12</div>
+                                    <div className="text-gray-700">Books Read</div>
+                                </div>
+                                <div className="bg-orange-50 p-4 rounded-lg text-center">
+                                    <div className="text-2xl font-bold text-orange-600">28</div>
+                                    <div className="text-gray-700">Comments</div>
+                                </div>
+                            </div>
+                            
+                            <div className="mb-8">
+                                <h3 className="text-xl font-semibold text-gray-800 mb-4">Your Clubs</h3>
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                        <div className="flex items-center">
+                                            <div className="w-12 h-12 bg-cover bg-center rounded-lg mr-4" style={{backgroundImage: 'url(https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80)'}}></div>
+                                            <div>
+                                                <h4 className="font-medium text-gray-800">Fantasy Readers United</h4>
+                                                <p className="text-sm text-gray-600">Currently reading: The Midnight Library</p>
+                                            </div>
+                                        </div>
+                                        <button className="text-orange-500 hover:text-orange-600">
+                                            <i className="fas fa-arrow-right"></i>
+                                        </button>
+                                    </div>
+                                    <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                        <div className="flex items-center">
+                                            <div className="w-12 h-12 bg-cover bg-center rounded-lg mr-4" style={{backgroundImage: 'url(https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80)'}}></div>
+                                            <div>
+                                                <h4 className="font-medium text-gray-800">Nonfiction Book Club</h4>
+                                                <p className="text-sm text-gray-600">Currently reading: Atomic Habits</p>
+                                            </div>
+                                        </div>
+                                        <button className="text-orange-500 hover:text-orange-600">
+                                            <i className="fas fa-arrow-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="flex justify-between">
+                                <button 
+                                    onClick={() => setCurrentView('home')}
+                                    className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-lg font-medium"
+                                >
+                                    Back to Home
+                                </button>
+                                <button 
+                                    onClick={onLogout}
+                                    className="bg-orange-100 hover:bg-orange-200 text-orange-800 px-4 py-2 rounded-lg font-medium"
+                                >
+                                    Logout
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Footer Component
+        const Footer = ({ setCurrentView }) => {
+            return (
+                <footer className="bg-gray-800 text-white py-12">
+                    <div className="container mx-auto px-4">
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                            <div>
+                                <div className="flex items-center space-x-2 mb-4">
+                                    <div className="bg-orange-500 w-8 h-8 rounded-full flex items-center justify-center">
+                                        <i className="fas fa-book text-white"></i>
+                                    </div>
+                                    <h3 className="text-xl font-bold">BookClub</h3>
+                                </div>
+                                <p className="text-gray-400">Connecting readers through meaningful discussions and shared stories.</p>
+                            </div>
+                            <div>
+                                <h4 className="text-lg font-semibold mb-4">Explore</h4>
+                                <ul className="space-y-2">
+                                    <li><button onClick={() => setCurrentView('home')} className="text-gray-400 hover:text-white">Home</button></li>
+                                    <li><button onClick={() => setCurrentView('books')} className="text-gray-400 hover:text-white">Books</button></li>
+                                    <li><button onClick={() => setCurrentView('clubs')} className="text-gray-400 hover:text-white">Clubs</button></li>
+                                    <li><button onClick={() => setCurrentView('discussions')} className="text-gray-400 hover:text-white">Discussions</button></li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 className="text-lg font-semibold mb-4">Support</h4>
+                                <ul className="space-y-2">
+                                    <li><a href="#" className="text-gray-400 hover:text-white">Help Center</a></li>
+                                    <li><a href="#" className="text-gray-400 hover:text-white">FAQ</a></li>
+                                    <li><a href="#" className="text-gray-400 hover:text-white">Contact Us</a></li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 className="text-lg font-semibold mb-4">Connect</h4>
+                                <div className="flex space-x-4">
+                                    <a href="#" className="text-gray-400 hover:text-white"><i className="fab fa-facebook-f"></i></a>
+                                    <a href="#" className="text-gray-400 hover:text-white"><i className="fab fa-twitter"></i></a>
+                                    <a href="#" className="text-gray-400 hover:text-white"><i className="fab fa-instagram"></i></a>
+                                    <a href="#" className="text-gray-400 hover:text-white"><i className="fab fa-pinterest"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                            <p>© 2023 BookClub. All rights reserved.</p>
+                        </div>
+                    </div>
+                </footer>
+            );
+        };
+
+        // Render the App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
